@@ -40,12 +40,12 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-username/exchange-rate-sdk.git"
+    "url": "git+https://github.com/chengzuopeng/exchange-rate-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/your-username/exchange-rate-sdk/issues"
+    "url": "https://github.com/chengzuopeng/exchange-rate-sdk/issues"
   },
-  "homepage": "https://github.com/your-username/exchange-rate-sdk#readme",
+  "homepage": "https://github.com/chengzuopeng/exchange-rate-sdk#readme",
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-terser": "^0.4.4",

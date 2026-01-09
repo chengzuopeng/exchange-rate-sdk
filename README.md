@@ -4,6 +4,12 @@
 
 A lightweight, cross-platform exchange rate JavaScript SDK for browser and Node.js.
 
+
+## 🎮 在线演示 / Playground
+
+体验 SDK 的所有功能：
+👉 [https://chengzuopeng.github.io/exchange-rate-sdk/](https://chengzuopeng.github.io/exchange-rate-sdk/)
+
 ## ✨ 特性 / Features
 
 - 🌍 **跨平台支持** - 同时支持浏览器和 Node.js 环境
@@ -22,36 +28,10 @@ npm install exchange-rate-sdk
 ```
 
 ## 🚀 快速开始 / Quick Start
-
-### 浏览器 (ESM)
-
-```html
-<script type="module">
-  import { ExchangeRateClient } from 'https://unpkg.com/exchange-rate-sdk';
-  
-  const client = new ExchangeRateClient();
-  const rate = await client.getRate('USD', 'CNY');
-  console.log(`1 USD = ${rate} CNY`);
-</script>
-```
-
-### Node.js (CommonJS)
-
 ```javascript
-const { ExchangeRateClient } = require('exchange-rate-sdk');
+import { ExchangeRateSDK } from 'exchange-rate-sdk';
 
-const client = new ExchangeRateClient();
-client.convert(100, 'USD', 'CNY').then(result => {
-  console.log(`100 USD = ${result.amount} CNY`);
-});
-```
-
-### Node.js (ES Module)
-
-```javascript
-import { ExchangeRateClient } from 'exchange-rate-sdk';
-
-const client = new ExchangeRateClient();
+const client = new ExchangeRateSDK();
 const rate = await client.getRate('USD', 'CNY');
 console.log(`1 USD = ${rate} CNY`);
 ```
@@ -59,18 +39,15 @@ console.log(`1 USD = ${rate} CNY`);
 ## ⚙️ 配置选项 / Configuration
 
 ```typescript
-import { ExchangeRateClient } from 'exchange-rate-sdk';
+import { ExchangeRateSDK } from 'exchange-rate-sdk';
 
-const client = new ExchangeRateClient({
+const client = new ExchangeRateSDK({
   // 缓存过期时间（毫秒），默认 24 小时
   cacheTTL: 24 * 60 * 60 * 1000,
   
   // 请求超时时间（毫秒），默认 10 秒
   timeout: 10000,
-  
-  // API 基础 URL，默认使用 exchangerate-api.com
-  baseUrl: 'https://api.exchangerate-api.com/v4/latest',
-  
+
   // 最大重试次数，默认 3 次
   maxRetries: 3,
   
@@ -162,10 +139,9 @@ client.setCacheTTL(60 * 60 * 1000); // 设置为 1 小时
 ## 📋 类型定义 / Type Definitions
 
 ```typescript
-interface ExchangeRateClientOptions {
+interface ExchangeRateSDKOptions {
   cacheTTL?: number;      // 缓存过期时间（毫秒）
   timeout?: number;       // 请求超时（毫秒）
-  baseUrl?: string;       // API 基础 URL
   maxRetries?: number;    // 最大重试次数
   retryDelay?: number;    // 重试延迟基数
 }
@@ -197,9 +173,9 @@ interface ConvertResult {
 SDK 使用统一的错误类型，所有错误都包含 `code` 属性：
 
 ```typescript
-import { ExchangeRateClient, isSDKError } from 'exchange-rate-sdk';
+import { ExchangeRateSDK, isSDKError } from 'exchange-rate-sdk';
 
-const client = new ExchangeRateClient();
+const client = new ExchangeRateSDK();
 
 try {
   await client.getRate('INVALID', 'USD');
@@ -249,7 +225,7 @@ SDK 内置了智能重试机制：
 - **重试策略**：使用指数退避算法，每次重试延迟加倍
 
 ```typescript
-const client = new ExchangeRateClient({
+const client = new ExchangeRateSDK({
   maxRetries: 3,      // 最多重试 3 次
   retryDelay: 1000,   // 第一次重试等待 1 秒，第二次 2 秒，第三次 4 秒
 });

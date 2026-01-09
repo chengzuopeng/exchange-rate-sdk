@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { ExchangeRateClient } from '../src/client';
+import { ExchangeRateSDK } from '../src/client';
 import { isSDKError } from '../src/error';
 
 // Mock fetch globally - use any to simplify mock typing
@@ -7,11 +7,11 @@ import { isSDKError } from '../src/error';
 const mockFetch = jest.fn<() => Promise<any>>();
 global.fetch = mockFetch as unknown as typeof fetch;
 
-describe('ExchangeRateClient', () => {
-  let client: ExchangeRateClient;
+describe('ExchangeRateSDK', () => {
+  let client: ExchangeRateSDK;
 
   beforeEach(() => {
-    client = new ExchangeRateClient({
+    client = new ExchangeRateSDK({
       cacheTTL: 60000,
       timeout: 5000,
       maxRetries: 1,
@@ -23,19 +23,18 @@ describe('ExchangeRateClient', () => {
 
   describe('constructor', () => {
     it('should create instance with default options', () => {
-      const defaultClient = new ExchangeRateClient();
-      expect(defaultClient).toBeInstanceOf(ExchangeRateClient);
+      const defaultClient = new ExchangeRateSDK();
+      expect(defaultClient).toBeInstanceOf(ExchangeRateSDK);
     });
 
     it('should accept custom options', () => {
-      const customClient = new ExchangeRateClient({
+      const customClient = new ExchangeRateSDK({
         cacheTTL: 3600000,
         timeout: 15000,
-        baseUrl: 'https://custom-api.com',
         maxRetries: 5,
         retryDelay: 2000,
       });
-      expect(customClient).toBeInstanceOf(ExchangeRateClient);
+      expect(customClient).toBeInstanceOf(ExchangeRateSDK);
     });
   });
 

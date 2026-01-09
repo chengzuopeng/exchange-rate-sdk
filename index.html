@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exchange Rate SDK Playground</title>
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --primary-dark: #7c3aed;
+      --bg: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-input: rgba(15, 23, 42, 0.5);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.1);
+      --success: #10b981;
+      --error: #ef4444;
+      --code-bg: rgba(13, 17, 23, 0.8);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 动态背景效果 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+      z-index: -2;
+      animation: gradientMove 20s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: -1;
+      mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+    }
+
+    @keyframes gradientMove {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.2); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding: 1.5rem 0 2rem;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #c084fc, #6366f1, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+      filter: drop-shadow(0 0 2em rgba(99, 102, 241, 0.3));
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .header-links {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      display: flex;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .header-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      padding: 0;
+    }
+
+    .header-link span {
+      display: none;
+    }
+
+    .header-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+    }
+
+    .header-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      display: flex;
+      gap: 1rem;
+      z-index: 10;
+      margin: 0;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      backdrop-filter: blur(10px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      70% { opacity: 1; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 2rem;
+    }
+
+    .method-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      position: relative;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .method-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    .method-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .method-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .method-badge.async {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .method-badge.sync {
+      background: rgba(6, 182, 212, 0.2);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .method-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-family: 'Fira Code', 'Monaco', monospace;
+      flex: 1;
+      color: #e2e8f0;
+    }
+
+    .code-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .code-toggle-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .code-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .method-desc {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+      padding: 0 1rem;
+      margin-bottom: 0;
+    }
+
+    .code-block.show {
+      max-height: 200px;
+      opacity: 1;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .code-block code {
+      font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      display: block;
+      white-space: pre-wrap;
+    }
+
+    .code-block .keyword { color: #c678dd; }
+    .code-block .string { color: #98c379; }
+    .code-block .number { color: #d19a66; }
+    .code-block .comment { color: #5c6370; }
+    .code-block .function { color: #61afef; }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .input-wrapper label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    button.run-btn {
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    button.run-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    button.run-btn:active {
+      transform: translateY(0);
+    }
+
+    button.run-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-area {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1rem;
+      min-height: 80px;
+      border: 1px solid var(--border);
+      font-family: 'Fira Code', 'Monaco', monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .result-area.loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .result-area.loading::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 0.5rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-area.error {
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .result-area.success {
+      border-color: var(--success);
+    }
+
+    .result-key { color: #61afef; }
+    .result-string { color: #98c379; }
+    .result-number { color: #d19a66; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      margin-top: 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .methods-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .container {
+        padding: 1rem;
+      }
+
+      header h1 {
+        font-size: 1.8rem;
+      }
+
+      .header-links {
+        position: static;
+        justify-content: center;
+        margin-bottom: 1rem;
+      }
+
+      .status-bar {
+        position: static;
+        justify-content: center;
+        margin-bottom: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot"></span>
+        <span>SDK 已加载</span>
+      </div>
+      <div class="status-item">
+        <span id="currency-count">168</span> 种货币
+      </div>
+    </div>
+    <div class="header-links">
+      <a href="https://github.com/chengzuopeng/exchange-rate-sdk" target="_blank" class="header-link" title="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+        </svg>
+      </a>
+      <a href="https://www.npmjs.com/package/exchange-rate-sdk" target="_blank" class="header-link" title="NPM">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M0 7.334v8h6.666v1.332H12v-1.332h12v-8H0zm6.666 6.664H5.334v-4H3.999v4H1.335V8.667h5.331v5.331zm4 0v1.336H8.001V8.667h5.334v5.332h-2.669v-.001zm12.001 0h-1.33v-4h-1.336v4h-1.335v-4h-1.33v4h-2.671V8.667h8.002v5.331zM10.665 10H12v2.667h-1.335V10z"/>
+        </svg>
+      </a>
+    </div>
+    <header>
+      <h1>Exchange Rate SDK</h1>
+      <p>轻量级、跨平台的汇率查询 JavaScript SDK</p>
+    </header>
+
+    <div class="methods-grid">
+      <!-- getRate -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge async">Async</span>
+          <span class="method-title">getRate(from, to)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">获取两种货币之间的汇率</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> rate = <span class="keyword">await</span> sdk.<span class="function">getRate</span>(<span class="string">'USD'</span>, <span class="string">'CNY'</span>);
+<span class="comment">// => 7.25</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>From</label>
+            <input type="text" id="getRate-from" value="USD" placeholder="USD">
+          </div>
+          <div class="input-wrapper">
+            <label>To</label>
+            <input type="text" id="getRate-to" value="CNY" placeholder="CNY">
+          </div>
+          <button class="run-btn" onclick="runGetRate()">执行</button>
+        </div>
+        <div class="result-area" id="getRate-result">点击"执行"查看结果</div>
+      </div>
+
+      <!-- convert -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge async">Async</span>
+          <span class="method-title">convert(amount, from, to)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">货币金额转换</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> result = <span class="keyword">await</span> sdk.<span class="function">convert</span>(<span class="number">100</span>, <span class="string">'USD'</span>, <span class="string">'CNY'</span>);
+<span class="comment">// => { amount: 725, from: 'USD', to: 'CNY', rate: 7.25 }</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>Amount</label>
+            <input type="number" id="convert-amount" value="100" placeholder="100">
+          </div>
+          <div class="input-wrapper">
+            <label>From</label>
+            <input type="text" id="convert-from" value="USD" placeholder="USD">
+          </div>
+          <div class="input-wrapper">
+            <label>To</label>
+            <input type="text" id="convert-to" value="CNY" placeholder="CNY">
+          </div>
+          <button class="run-btn" onclick="runConvert()">执行</button>
+        </div>
+        <div class="result-area" id="convert-result">点击"执行"查看结果</div>
+      </div>
+
+      <!-- getRates -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge async">Async</span>
+          <span class="method-title">getRates(base)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">获取某货币对所有其他货币的汇率</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> rates = <span class="keyword">await</span> sdk.<span class="function">getRates</span>(<span class="string">'USD'</span>);
+<span class="comment">// => { base: 'USD', date: '2024-01-01', rates: { CNY: 7.25, ... } }</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>Base Currency</label>
+            <input type="text" id="getRates-base" value="USD" placeholder="USD">
+          </div>
+          <button class="run-btn" onclick="runGetRates()">执行</button>
+        </div>
+        <div class="result-area" id="getRates-result" style="max-height: 200px; overflow-y: auto;">点击"执行"查看结果</div>
+      </div>
+
+      <!-- getCurrency -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge sync">Sync</span>
+          <span class="method-title">getCurrency(code)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">获取单个货币的详细信息（离线可用）</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> info = sdk.<span class="function">getCurrency</span>(<span class="string">'CNY'</span>);
+<span class="comment">// => { code: 'CNY', name: 'Chinese Renminbi', name_cn: '人民币', ... }</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>Currency Code</label>
+            <input type="text" id="getCurrency-code" value="CNY" placeholder="CNY">
+          </div>
+          <button class="run-btn" onclick="runGetCurrency()">执行</button>
+        </div>
+        <div class="result-area" id="getCurrency-result">点击"执行"查看结果</div>
+      </div>
+
+      <!-- searchCurrency -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge sync">Sync</span>
+          <span class="method-title">searchCurrency(keyword)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">搜索货币，支持中英文（离线可用）</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> results = sdk.<span class="function">searchCurrency</span>(<span class="string">'人民币'</span>);
+<span class="comment">// => [{ code: 'CNY', name_cn: '人民币', ... }]</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>Keyword</label>
+            <input type="text" id="searchCurrency-keyword" value="人民币" placeholder="人民币">
+          </div>
+          <button class="run-btn" onclick="runSearchCurrency()">执行</button>
+        </div>
+        <div class="result-area" id="searchCurrency-result" style="max-height: 200px; overflow-y: auto;">点击"执行"查看结果</div>
+      </div>
+
+      <!-- getCurrencies -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge sync">Sync</span>
+          <span class="method-title">getCurrencies()</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">获取所有支持的货币列表（离线可用）</p>
+        <div class="code-block">
+          <code><span class="keyword">const</span> currencies = sdk.<span class="function">getCurrencies</span>();
+<span class="comment">// => [{ code: 'USD', ... }, { code: 'CNY', ... }, ...]</span></code>
+        </div>
+        <div class="input-group">
+          <button class="run-btn" onclick="runGetCurrencies()">执行</button>
+        </div>
+        <div class="result-area" id="getCurrencies-result" style="max-height: 200px; overflow-y: auto;">点击"执行"查看结果</div>
+      </div>
+
+      <!-- clearCache -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge sync">Sync</span>
+          <span class="method-title">clearCache()</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">清空所有缓存</p>
+        <div class="code-block">
+          <code>sdk.<span class="function">clearCache</span>();
+<span class="comment">// 缓存已清空</span></code>
+        </div>
+        <div class="input-group">
+          <button class="run-btn" onclick="runClearCache()">执行</button>
+        </div>
+        <div class="result-area" id="clearCache-result">点击"执行"查看结果</div>
+      </div>
+
+      <!-- setCacheTTL -->
+      <div class="method-card">
+        <div class="method-header">
+          <span class="method-badge sync">Sync</span>
+          <span class="method-title">setCacheTTL(ttl)</span>
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6"></polyline>
+              <polyline points="8,6 2,12 8,18"></polyline>
+            </svg>
+            代码
+          </button>
+        </div>
+        <p class="method-desc">更新缓存过期时间</p>
+        <div class="code-block">
+          <code>sdk.<span class="function">setCacheTTL</span>(<span class="number">60 * 60 * 1000</span>); <span class="comment">// 1 小时</span></code>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <label>TTL (ms)</label>
+            <input type="number" id="setCacheTTL-ttl" value="3600000" placeholder="3600000">
+          </div>
+          <button class="run-btn" onclick="runSetCacheTTL()">执行</button>
+        </div>
+        <div class="result-area" id="setCacheTTL-result">点击"执行"查看结果</div>
+      </div>
+    </div>
+
+    <footer>
+      <p>
+        <a href="https://github.com/chengzuopeng/exchange-rate-sdk" target="_blank">GitHub</a> · 
+        <a href="https://www.npmjs.com/package/exchange-rate-sdk" target="_blank">NPM</a>
+      </p>
+      <p style="margin-top: 0.5rem;">Exchange Rate SDK Playground</p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { ExchangeRateSDK } from './dist/index.esm.js';
+
+    // 初始化 SDK
+    const sdk = new ExchangeRateSDK({
+      cacheTTL: 24 * 60 * 60 * 1000,
+      maxRetries: 3,
+    });
+
+    // 更新货币数量显示
+    document.getElementById('currency-count').textContent = sdk.getCurrencies().length;
+
+    // 切换代码显示
+    window.toggleCode = function(btn) {
+      const card = btn.closest('.method-card');
+      const codeBlock = card.querySelector('.code-block');
+      codeBlock.classList.toggle('show');
+      btn.classList.toggle('active');
+    };
+
+    // 格式化 JSON 输出
+    function formatResult(data) {
+      const json = JSON.stringify(data, null, 2);
+      return json
+        .replace(/"([^"]+)":/g, '<span class="result-key">"$1"</span>:')
+        .replace(/: "([^"]+)"/g, ': <span class="result-string">"$1"</span>')
+        .replace(/: (\d+\.?\d*)/g, ': <span class="result-number">$1</span>');
+    }
+
+    // 设置结果
+    function setResult(id, data, isError = false) {
+      const el = document.getElementById(id);
+      el.classList.remove('loading', 'error', 'success');
+      el.classList.add(isError ? 'error' : 'success');
+      if (typeof data === 'object') {
+        el.innerHTML = formatResult(data);
+      } else {
+        el.textContent = data;
+      }
+    }
+
+    // 设置加载状态
+    function setLoading(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('error', 'success');
+      el.classList.add('loading');
+      el.textContent = '加载中...';
+    }
+
+    // getRate
+    window.runGetRate = async function() {
+      const from = document.getElementById('getRate-from').value.trim().toUpperCase();
+      const to = document.getElementById('getRate-to').value.trim().toUpperCase();
+      setLoading('getRate-result');
+      try {
+        const rate = await sdk.getRate(from, to);
+        setResult('getRate-result', { rate, message: `1 ${from} = ${rate} ${to}` });
+      } catch (e) {
+        setResult('getRate-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // convert
+    window.runConvert = async function() {
+      const amount = parseFloat(document.getElementById('convert-amount').value);
+      const from = document.getElementById('convert-from').value.trim().toUpperCase();
+      const to = document.getElementById('convert-to').value.trim().toUpperCase();
+      setLoading('convert-result');
+      try {
+        const result = await sdk.convert(amount, from, to);
+        setResult('convert-result', result);
+      } catch (e) {
+        setResult('convert-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // getRates
+    window.runGetRates = async function() {
+      const base = document.getElementById('getRates-base').value.trim().toUpperCase();
+      setLoading('getRates-result');
+      try {
+        const rates = await sdk.getRates(base);
+        setResult('getRates-result', rates);
+      } catch (e) {
+        setResult('getRates-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // getCurrency
+    window.runGetCurrency = function() {
+      const code = document.getElementById('getCurrency-code').value.trim().toUpperCase();
+      try {
+        const info = sdk.getCurrency(code);
+        setResult('getCurrency-result', info || { error: 'Currency not found' });
+      } catch (e) {
+        setResult('getCurrency-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // searchCurrency
+    window.runSearchCurrency = function() {
+      const keyword = document.getElementById('searchCurrency-keyword').value.trim();
+      try {
+        const results = sdk.searchCurrency(keyword);
+        setResult('searchCurrency-result', results);
+      } catch (e) {
+        setResult('searchCurrency-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // getCurrencies
+    window.runGetCurrencies = function() {
+      try {
+        const currencies = sdk.getCurrencies();
+        setResult('getCurrencies-result', currencies);
+      } catch (e) {
+        setResult('getCurrencies-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // clearCache
+    window.runClearCache = function() {
+      try {
+        sdk.clearCache();
+        setResult('clearCache-result', { success: true, message: '缓存已清空' });
+      } catch (e) {
+        setResult('clearCache-result', { error: e.message, code: e.code }, true);
+      }
+    };
+
+    // setCacheTTL
+    window.runSetCacheTTL = function() {
+      const ttl = parseInt(document.getElementById('setCacheTTL-ttl').value);
+      try {
+        sdk.setCacheTTL(ttl);
+        const hours = (ttl / 1000 / 60 / 60).toFixed(2);
+        setResult('setCacheTTL-result', { 
+          success: true, 
+          message: `缓存 TTL 已设置为 ${ttl}ms (${hours} 小时)` 
+        });
+      } catch (e) {
+        setResult('setCacheTTL-result', { error: e.message, code: e.code }, true);
+      }
+    };
+  </script>
+</body>
+</html>

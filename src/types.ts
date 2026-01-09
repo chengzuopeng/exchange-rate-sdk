@@ -1,13 +1,11 @@
 /**
  * SDK 配置选项
  */
-export interface ExchangeRateClientOptions {
+export interface ExchangeRateSDKOptions {
   /** 缓存过期时间（毫秒），默认 24 小时 */
   cacheTTL?: number;
   /** 请求超时时间（毫秒），默认 10 秒 */
   timeout?: number;
-  /** API 基础 URL */
-  baseUrl?: string;
   /** 最大重试次数，默认 3 */
   maxRetries?: number;
   /** 重试延迟基数（毫秒），默认 1000 */

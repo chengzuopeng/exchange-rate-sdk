@@ -1,8 +1,9 @@
 // 主入口文件
-export { ExchangeRateClient } from './client';
+export { ExchangeRateSDK } from './client';
+export { default } from './client';
 export { createError, isSDKError } from './error';
 export type {
-  ExchangeRateClientOptions,
+  ExchangeRateSDKOptions,
   Currency,
   RatesResponse,
   ConvertResult,

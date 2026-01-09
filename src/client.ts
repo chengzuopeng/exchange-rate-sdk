@@ -1,5 +1,5 @@
 import type {
-  ExchangeRateClientOptions,
+  ExchangeRateSDKOptions,
   Currency,
   RatesResponse,
   ConvertResult,
@@ -13,8 +13,8 @@ import { requestWithRetry } from './request';
 const DEFAULT_CACHE_TTL = 24 * 60 * 60 * 1000;
 /** 默认请求超时：10 秒 */
 const DEFAULT_TIMEOUT = 10000;
-/** 默认 API 基础 URL */
-const DEFAULT_BASE_URL = 'https://api.exchangerate-api.com/v4/latest';
+/** API 基础 URL */
+const API_BASE_URL = 'https://api.exchangerate-api.com/v4/latest';
 /** 默认最大重试次数 */
 const DEFAULT_MAX_RETRIES = 3;
 /** 默认重试延迟基数 */
@@ -23,20 +23,18 @@ const DEFAULT_RETRY_DELAY = 1000;
 /**
  * 汇率查询 SDK 核心类
  */
-export class ExchangeRateClient {
+export class ExchangeRateSDK {
   private cacheTTL: number;
   private timeout: number;
-  private baseUrl: string;
   private maxRetries: number;
   private retryDelay: number;
   private cache: CacheManager;
   private currencies: Currency[];
   private currencyCodeSet: Set<string>;
 
-  constructor(options: ExchangeRateClientOptions = {}) {
+  constructor(options: ExchangeRateSDKOptions = {}) {
     this.cacheTTL = options.cacheTTL ?? DEFAULT_CACHE_TTL;
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT;
-    this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
     this.retryDelay = options.retryDelay ?? DEFAULT_RETRY_DELAY;
 
@@ -77,7 +75,7 @@ export class ExchangeRateClient {
     }
 
     // 发起请求
-    const url = `${this.baseUrl}/${encodeURIComponent(upperBase)}`;
+    const url = `${API_BASE_URL}/${encodeURIComponent(upperBase)}`;
     const data = await requestWithRetry<RatesResponse>(url, {
       timeout: this.timeout,
       maxRetries: this.maxRetries,
@@ -193,3 +191,5 @@ export class ExchangeRateClient {
     this.cache.setTTL(ttl);
   }
 }
+
+export default ExchangeRateSDK;
