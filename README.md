@@ -274,6 +274,10 @@ yarn test
 yarn test:coverage
 ```
 
+## 📝 更新日志 / Changelog
+
+查看完整的版本变更记录：[CHANGELOG.md](./CHANGELOG.md)
+
 ## 📄 许可证 / License
 
 ISC

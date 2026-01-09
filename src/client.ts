@@ -91,10 +91,17 @@ export class ExchangeRateSDK {
       );
     }
 
-    // 缓存结果
-    this.cache.set(cacheKey, data);
+    // 提取并精简需要返回和缓存的数据，去除 API 响应中的无关字段（如 provider, terms 等）
+    const ratesResponse: RatesResponse = {
+      base: data.base,
+      date: data.date,
+      rates: data.rates,
+    };
 
-    return data;
+    // 缓存精简后的结果
+    this.cache.set(cacheKey, ratesResponse);
+
+    return ratesResponse;
   }
 
   /**
