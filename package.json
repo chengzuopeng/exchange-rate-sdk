@@ -1,6 +1,6 @@
 {
   "name": "exchange-rate-sdk",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "description": "A lightweight, cross-platform exchange rate JavaScript SDK for browser and Node.js",
   "main": "./dist/index.cjs.js",
